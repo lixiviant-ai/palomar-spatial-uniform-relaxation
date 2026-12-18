@@ -1,0 +1,195 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Global attraction and uniform relaxation in complex-balanced reaction–diffusion systems
+  description: AIM problem 484 asks whether bounded global classical solutions of complex-balanced mass-action
+    reaction–diffusion systems with smooth, strictly positive compatible data converge in L¹ to the positive
+    equilibrium even when their class contains boundary equilibria. Under the scalar Neumann Green identity
+    and classical regularity, we prove convergence without a global range bound. On bounded connected
+    Lipschitz domains we construct finite-entropy renormalized solutions for prescribed uniformly elliptic
+    diffusion tensors and a common bounded drift annihilating gradients. If each siphon has positive initial
+    mass, every such solution converges in entropy and L¹ at ordinary times on its continuous representative.
+    Without this condition a solution can stay on a proper face. After support stabilization, the active
+    class determines the L¹ limit. Fix the coefficients, a compatibility class and an entropy budget.
+    Prescribe a set of nonnegative means in that class whose entropies respect the budget. Over all solutions
+    with these means and initial entropy within budget, uniform convergence in entropy and uniform convergence
+    in L¹ are each equivalent to a common positive lower bound on all initial siphon masses. This margin
+    gives a common relaxation time even as coefficients vary with fixed ellipticity bounds. For seeded
+    data we derive exponential bounds from the static entropy quotient. With constant positive diagonal
+    diffusion and no drift, we identify the sharp exponential rate and Jordan polynomial, construct small
+    perturbations attaining that order and prove a pointwise upper bound for bounded classical solutions.
+    The library also proves leading expansions and a 109-minute relaxation guarantee for a reflecting
+    interval. The interval estimate assumes a parabolic solution with the specified L² initial trace.
+    General classical existence, the geometric derivation of the Neumann Green identity, physical parameter
+    choices, historical discussion and finite-volume simulations are outside the formal claims.
+  authors:
+  - Michael Mislan
+  license: Apache-2.0
+  responsible_maintainers:
+  - Michael Mislan
+classification:
+  arxiv:
+  - math.AP
+  - math.DS
+  - q-bio.MN
+  msc2020:
+  - 35K57
+  - 35B40
+  - 35B35
+  - 80A30
+  - 92C45
+sources:
+- title: Global attraction and uniform relaxation in complex-balanced reaction–diffusion systems
+  authors:
+  - Michael Mislan
+  type: paper
+  relationship: formalizes
+  location: 17 December 2026 manuscript, Sections 1 to 6 and Appendix B
+  note: Appendix B maps the statements to the proof library.
+- title: Global attraction for complex-balanced reaction–diffusion with boundary equilibria
+  type: other
+  relationship: background
+  location: AIM problem 484, https://github.com/MColbrook/AIM/blob/24edaadc6bb272737d8da0745c662c992db07b22/problems/484-complex-balanced-pde-global-attractor.md
+  note: The question for bounded global classical solutions with smooth positive data.
+  author_endorsement: not-contacted
+- title: A boundary barrier for conservative complex-balanced reaction–diffusion systems
+  authors:
+  - Michael Mislan
+  type: paper
+  relationship: background
+  location: Hexagon 2612.01565v1, Proposition 1.4 and Appendix references in the present paper. PALOMAR-2026-12-15-000032,
+    version 1.
+  note: The local multipoint argument and portions of the Apache-2.0 Lean development are adapted here.
+    The present proof removes the positive conservation law.
+- title: Convergence of renormalised solutions to nonlinear chemical reaction–diffusion systems
+  authors:
+  - K. Fellner
+  - B. Q. Tang
+  type: article
+  relationship: background
+  location: Z. Angew. Math. Phys. 69, 54 (2018), doi:10.1007/s00033-018-0948-3. Theorem 1.2 in arXiv:1708.01427.
+  note: Boundary equilibria and a trajectory-dependent condition.
+  author_endorsement: not-contacted
+- title: Global existence of renormalized solutions to entropy-dissipating reaction–diffusion systems
+  authors:
+  - J. Fischer
+  type: article
+  relationship: background
+  location: Arch. Ration. Mech. Anal. 218, 553–587 (2015), doi:10.1007/s00205-015-0866-x.
+  note: Renormalized solution framework. Existence here has its own Lean proof.
+  author_endorsement: not-contacted
+related_formalizations:
+- id: https://palomar-registry.org/entry?id=PALOMAR-2026-12-15-000032&version=1
+  relationship: other
+  note: Conservative predecessor. Selected arguments are adapted and rechecked in this library.
+status:
+  scope: The comparison covers existence, seeded and active-face attraction, both uniform criteria, the
+    static rate, the sharp diagonal envelope and attainment, and the classical consequence. The library
+    additionally proves the supporting entropy, barrier, spectral, profile and worked-example estimates.
+    The interval estimate assumes a parabolic solution with the specified L² initial trace. General classical
+    existence, the geometric derivation of the Neumann Green identity, physical parameter choices, historical
+    discussion and finite-volume simulations are outside the formal claims.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: Codex
+    tool_setup: Parallel Lean development with Lean 4.35 and Mathlib, numerical checks and statement review
+      under author direction.
+    cost:
+      wall_time: not tracked
+      spend_usd: subscription-based
+      hardware: local machine
+  spend_usd: subscription-based
+  notes: The author directed the work. Codex assisted with analysis, formal proofs, numerical checks,
+    manuscript preparation and review.
+fidelity:
+  divergences: The formal problem uses normalized volume, ambient smooth test functions and the strong
+    L2 closure of ambient C1 jets for the Sobolev gradient. Compatibility means equality of every linear
+    invariant. Time-dependent transport is specified by annihilation of ambient gradients for prescribed-coefficient
+    existence and necessity. The sufficient estimates only need the displayed drift bounds and weak identity.
+    The classical theorem assumes nonnegative concentrations with continuous ambient extensions, spatial
+    C1 slices, joint continuity of their derivatives and the scalar Neumann Green identity, with positive
+    initial data on the closure. Continuous representatives may be extended arbitrarily to negative time.
+    Uniqueness is asserted on the physical half-line. The uniform statements permit an empty mean set.
+    The Neumann basis and a finite set containing the slow band are constructed. The integer k denotes
+    p-1. The interval estimate assumes a parabolic solution with the specified L² initial trace. General
+    classical existence, the geometric derivation of the Neumann Green identity, physical parameter choices,
+    historical discussion and finite-volume simulations are outside the formal claims.
+review:
+  status: self-assessed
+  notes: Codex agents compared the formal statements to the paper. No independent human statement review
+    or peer review is claimed.
+alignment:
+  namespace: SpatialRelaxation
+  statements:
+  - source: Paper, Theorem 1.1 and Section 2
+    lean: SpatialRelaxation.prescribed_existence
+    module: Solution
+    status: proved
+    note: '**Theorem 1.1, existence.** Prescribe a measurable uniformly elliptic tensor and a bounded
+      drift annihilating ambient gradients. For unseeded data a solution can be chosen to remain on a
+      proper closed face.'
+  - source: Paper, Theorem 1.1
+    lean: SpatialRelaxation.seeded_attraction
+    module: Solution
+    status: proved
+    note: '**Theorem 1.1, seeded data.** The compatible positive equilibrium is unique. Every solution
+      converges to it in entropy and L¹ at ordinary times on its continuous representative and at almost
+      every late time on the raw profile.'
+  - source: Paper, Theorem 1.1
+    lean: SpatialRelaxation.active_attraction
+    module: Solution
+    status: proved
+    note: '**Theorem 1.1, eventual support.** After stabilization, the restart mean selects the unique
+      equilibrium in the active class. The support may exceed the least closed support of the initial
+      data.'
+  - source: Paper, Theorem 1.2
+    lean: SpatialRelaxation.prescribed_criterion
+    module: Solution
+    status: proved
+    note: '**Theorem 1.2.** For each fixed admissible tensor and drift, a common positive seed margin
+      is necessary and sufficient separately for uniform entropy relaxation and uniform L¹ convergence
+      over the given means.'
+  - source: Paper, Theorem 1.2
+    lean: SpatialRelaxation.uniform_attraction
+    module: Solution
+    status: proved
+    note: '**Theorem 1.2, common time.** With a common positive seed margin and entropy budget, one time
+      works for both errors and every admitted trajectory, including varying coefficients. No common drift
+      bound enters that time.'
+  - source: Paper, Section 5.1
+    lean: SpatialRelaxation.tensor_exponential
+    module: Solution
+    status: proved
+    note: '**Section 5.1, static entropy rate.** The limiting static quotient gives an exponential entropy
+      bound and half the exponent in L¹. For arbitrary tensors use the ellipticity floor in the quotient.
+      Diagonal diffusion permits its actual values.'
+  - source: Paper, Theorem 5.1
+    lean: SpatialRelaxation.sharp_envelope
+    module: Solution
+    status: proved
+    note: '**Theorem 5.1, upper bounds.** For fixed diagonal diffusion without drift, the slowest compatible
+      Neumann modes and their largest Jordan blocks determine a common upper envelope. It is uniform for
+      a fixed seed margin and scales with the amplitude of sufficiently small perturbations.'
+  - source: Paper, Theorem 5.1
+    lean: SpatialRelaxation.sharp_attainment
+    module: Solution
+    status: proved
+    note: '**Theorem 5.1, sharpness.** A single Neumann mode gives arbitrarily small positive perturbations
+      attaining the spectral exponent and polynomial degree. Solutions exist for these traces and all
+      admitted solutions with these traces and coefficients obey matching upper and lower bounds.'
+  - source: Paper, Sections 4.4 and 5.4
+    lean: SpatialRelaxation.classical_green_sup
+    module: Solution
+    status: proved
+    note: '**Classical consequence of Theorems 1.1 and 5.1.** Start strictly positive on the closure and
+      assume the scalar Neumann Green identities and regularity in ClassicalGreen. The original concentrations
+      converge in entropy and L¹ to the unique compatible positive equilibrium. A global range bound also
+      gives the spectral upper bound pointwise from time one, without a positive lower bound.'
+acknowledgements: Built on Lean 4 and Mathlib. The barrier proof adapts work from the cited Apache-2.0
+  conservative package.

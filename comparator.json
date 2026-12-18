@@ -1,0 +1,20 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "SpatialRelaxation.prescribed_existence",
+    "SpatialRelaxation.seeded_attraction",
+    "SpatialRelaxation.active_attraction",
+    "SpatialRelaxation.prescribed_criterion",
+    "SpatialRelaxation.uniform_attraction",
+    "SpatialRelaxation.tensor_exponential",
+    "SpatialRelaxation.sharp_envelope",
+    "SpatialRelaxation.sharp_attainment",
+    "SpatialRelaxation.classical_green_sup"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
