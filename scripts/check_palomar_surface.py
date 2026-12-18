@@ -15,7 +15,7 @@ ALLOWED = ['propext','Quot.sound','Classical.choice']
 PREFIX = 'SpatialRelaxation.'
 MARK = 'namespace SpatialRelaxation\n'
 FORBIDDEN = re.compile(r'\b(?:sorry|admit|native_decide|unsafe|axiom|implemented_by|extern|run_tac)\b')
-STMT = re.compile(r'(?ms)^theorem (\w+)\b(.*?) := by\n  ([^\n]+)\n')
+STMT = re.compile(r'(?ms)^theorem (\w+)\b(.*?) := by\n  (.+?)(?=\n\n|\nend SpatialRelaxation)')
 
 
 def require(ok, message):
@@ -41,7 +41,7 @@ def check():
     xs,ys = STMT.findall(cs),STMT.findall(ss)
     require(xs and all(body=='sorry' for _,_,body in xs),'unexpected Challenge proof')
     require(len(xs)==len(re.findall(r'(?m)^theorem ',cs)),'unrecognized statement')
-    require(all(body.startswith('exact SpatialRDAttractor.Entry.') for _,_,body in ys),
+    require(all('SpatialRDAttractor.Entry.' in body for _,_,body in ys),
             'unexpected Solution proof')
     require(STMT.sub(r'theorem \1\2 := by\n',cs)==STMT.sub(r'theorem \1\2 := by\n',ss),
             'comparison text differs')
@@ -49,7 +49,7 @@ def check():
     require(len(names)==len(set(names)),'duplicate declaration')
     require(json.loads(source(ROOT/'comparator.json'))==dict(challenge_module='Challenge',
         solution_module='Solution',theorem_names=names,permitted_axioms=ALLOWED),'comparator mismatch')
-    print(len(names),'identical statements in comparator order')
+    print(len(names),'identical statement texts in comparator order (hosted comparison checks elaboration)')
     files=sorted((ROOT/'SpatialRelaxation').rglob('*.lean'))
     expected=sorted('SpatialRelaxation.'+f.stem for f in files)
     require(re.findall(r'(?m)^public import (.+)$',source(ROOT/'SpatialRelaxation.lean'))==expected,

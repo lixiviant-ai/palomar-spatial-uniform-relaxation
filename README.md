@@ -10,7 +10,9 @@ The wider question concerns species that may be absent initially. A siphon is a 
 
 The domain is open, bounded, connected and Lipschitz. Spatial volume is normalized to one. Reactions have natural-number complexes and positive rate constants. Complex balance is tested against every function of the complex. The indicator of any one complex recovers its flux balance. Compatibility means agreement on all linear invariants.
 
-The measurable profile, initial trace and continuous representative serve different purposes. `WeakIdentity` tests the equation with a concentration function of compactly supported derivative and a space-time test up to the boundary. `AverageData` includes the tensor bounds and finite local gradient energy. `RootGradientLaw` uses the strong L² closure of ambient C¹ functions with their derivatives. `Represents` imposes agreement at zero and almost everywhere in positive time. Uniqueness of the representative on the physical half-line does not assert uniqueness of the PDE solution.
+The measurable profile, initial trace and continuous representative serve different purposes. `WeakIdentitySpec` tests the equation with a concentration function of compactly supported derivative and a space-time test up to the boundary. `TrajectoryData` includes the tensor bounds and finite local gradient energy. `RootGradientLawSpec` uses the strong L² closure of ambient C¹ functions with their derivatives. `RepresentsSpec` imposes agreement at zero and almost everywhere in positive time. Uniqueness of the representative on the physical half-line does not assert uniqueness of the PDE solution.
+
+The two comparison files generate the definitions marked `Spec` from the same source, including the local proofs needed to define the spectral operators. This keeps Lean’s auxiliary proof names consistent across exports. In `Solution.lean`, `trajectoryData_iff` and `admissible_iff` prove equivalence with the library predicates. `GreenSolution.toClassical` and `NeumannBasis.toSpectral` copy the hypotheses and basis data field by field. The nine results use the original library proofs.
 
 ## Compared results
 
@@ -52,7 +54,7 @@ lake build Challenge
 python scripts/check_palomar_surface.py
 ```
 
-The library and solution treat warnings as errors. Challenge should issue exactly nine warnings about the placeholders. The checker compares statements and order, checks the library inventory and scans for forbidden proof shortcuts, then runs an axiom audit. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`. The source-only option `--no-axioms` skips that last step.
+The library and solution treat warnings as errors. Challenge should issue exactly nine warnings about the placeholders. The checker compares statement text and order, checks the library inventory and scans for forbidden proof shortcuts, then runs an axiom audit. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`. Use Comparator for the separate check of compiled declarations and their dependencies. The source-only option `--no-axioms` skips that last step.
 
 To regenerate the comparison after changing the source definitions, run `python scripts/generate_challenge.py` and `python scripts/generate_solution.py`. The former also produces [comparator.json](comparator.json). Both take their statements from the library. The declaration accounts are recorded in [formalization.yaml](formalization.yaml).
 
@@ -63,4 +65,3 @@ The local boundary estimates build on [the conservative barrier paper](https://h
 ## Authorship and AI use
 
 The author directed the work. GPT-6 in OpenAI Codex assisted with mathematical development, Lean proofs, numerical checks, writing and statement review. Review is self-assessed. No independent human statement review or peer review is claimed.
-

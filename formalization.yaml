@@ -188,7 +188,7 @@ alignment:
     module: Solution
     status: proved
     note: '**Classical consequence of Theorems 1.1 and 5.1.** Start strictly positive on the closure and
-      assume the scalar Neumann Green identities and regularity in ClassicalGreen. The original concentrations
+      assume the scalar Neumann Green identities and regularity in GreenSolution. The original concentrations
       converge in entropy and L¹ to the unique compatible positive equilibrium. A global range bound also
       gives the spectral upper bound pointwise from time one, without a positive lower bound.'
 acknowledgements: Built on Lean 4 and Mathlib. The barrier proof adapts work from the cited Apache-2.0

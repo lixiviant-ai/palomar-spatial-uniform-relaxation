@@ -117,6 +117,12 @@ for name in ['scaledChange','jumpPair','normalMode','meanMode']:
 take('JordanRestriction','modeSpace','Complex mode space. Conservation laws constrain the zero frequency only.')
 sharp_local([('NeumannRayleigh','meanMode_smul'),('JordanRestriction','compatible_add')])
 defs[-1] = defs[-1].replace('N.compatible_scale','meanMode_smul').replace('compatible_add {q x y','compatible_add {x y')
+# Use the forward equality explicitly. Reversing a simp rule here generates
+# a private, module-qualified lemma with a different name in each export.
+defs[-1] = defs[-1].replace('sub_eq_add_neg,← neg_mul]', 'sub_eq_add_neg,negProduct]').replace(
+    '      simp only [Pi.smul_apply,smul_eq_mul,Complex.mul_re',
+    '      have negProduct (a b : ℝ) : -(a*b) = -a*b := (neg_mul a b).symm\n'
+    '      simp only [Pi.smul_apply,smul_eq_mul,Complex.mul_re')
 take('NeumannProjector','meanProjection','Orthogonal projection onto compatible mean displacements.')
 sharp_local([('Spectral','jumpPair_sum'),('NeumannRayleigh','meanMode_smul'),('NeumannMean','mean_decompose'),
              ('NeumannProjector','projection_unique'),('NeumannProjector','meanProjection_exists')])
@@ -134,8 +140,28 @@ add('end\nend Network\nnamespace Entry\nnoncomputable section\nvariable {n : ℕ
 add('section\nvariable (U : Set (Fin n → ℝ))')
 take('NeumannForm','DomainL2','Real square-integrable functions with normalized spatial volume.')
 take('NeumannForm','JetL2','Hilbert product of one value and its spatial derivative components.')
-for name in ['smoothJets','neumannForm','formInclusion']:
+# Define the restriction before the closure proofs. This gives the
+# continuous-addition witness in the L² product a stable export name.
+add('''/-- Restrict the value projection to a subspace of the jet space. -/
+def restrictJetValue (P : Submodule ℝ (JetL2 U)) : P →L[ℝ] DomainL2 U :=
+  (WithLp.fstL 2 ℝ _ _).comp P.subtypeL''')
+# Give the three submodule laws explicit, stable names.
+take('NeumannForm','smoothJets')
+head,body=defs.pop().split('  carrier := ',1)
+carrier,body=body.split("  zero_mem' := ",1)
+zero,body=body.split("  add_mem' := ",1)
+addition,scale=body.split("  smul_mem' := ",1)
+add("/-- Values and first derivatives of ambient C¹ functions. -/\ndef smoothJetSet : Set (JetL2 U) := "+carrier.rstrip())
+add("theorem jetZero : (0 : JetL2 U) ∈ smoothJetSet U := "+zero.rstrip())
+add("theorem jetAdd {v w : JetL2 U} : v ∈ smoothJetSet U → w ∈ smoothJetSet U → v+w ∈ smoothJetSet U := "+
+    addition.replace("rintro v w","rintro").rstrip())
+add("theorem jetScale (r : ℝ) {v : JetL2 U} : v ∈ smoothJetSet U → r • v ∈ smoothJetSet U := "+
+    scale.replace("rintro r v","rintro").rstrip())
+add(head+"  carrier := smoothJetSet U\n  zero_mem' := jetZero U\n  add_mem' := jetAdd U\n  smul_mem' := jetScale U")
+for name in ['neumannForm','formInclusion']:
     take('NeumannForm',name)
+defs[-1]=defs[-1].replace('(WithLp.fstL 2 ℝ _ _).comp (neumannForm U).subtypeL',
+                          'restrictJetValue U (neumannForm U)')
 add('end')
 take('NeumannBasis','NeumannBasis')
 add('section\nvariable {V : Type*} [AddCommGroup V] [Module ℂ V]')
@@ -208,15 +234,89 @@ on the closure and assume the scalar Neumann Green identities and regularity
 in ClassicalGreen. The original concentrations converge in entropy and L¹ to the
 unique compatible positive equilibrium. A global range bound also gives the
 spectral upper bound pointwise from time one, without a positive lower bound.""")
+# Compile the comparison definitions in the same order in both files. Separate
+# library modules can otherwise give auxiliary proofs different exported names.
+# Only declarations whose compiled forms already agree are reused directly.
+shared = set("""Network monomial flux field Balanced Invariant SameClass Siphon
+Seeded Enabled ClosedSupport closure active rel entropy domainMeasure coordGradient
+LipschitzBoundary cylMeasure Elliptic diffusion SpatialFlow energy
+distanceTo DriftBound FaceEquilibrium Margin SeedMargin spatialDiagonal
+scaledChange jordanSize""".split())
+pattern = re.compile(r'^(?:noncomputable )?(?:def|structure|abbrev) ([\w.]+)',re.M)
+names = {m[1].split('.')[-1] for part in defs for m in pattern.finditer(part)}
+assert shared <= names
+rename = {n:n+'Spec' for n in names-shared}
+rename.update(AverageData='TrajectoryData', Admitted='Admissible', ClassicalGreen='GreenSolution',
+              NeumannBasis='SpectralBasis', SharpBand='SpectralBand')
+def spec(text):
+    # Preserve ordinary prose while updating references to Lean identifiers.
+    def token(m):
+        word=m[0]
+        if word.startswith('/--'):
+            return re.sub(r'\b[A-Z]\w+\b',lambda w:rename.get(w[0],w[0]),word)
+        return rename.get(word,word)
+    return re.sub(r'/--.*?-/|\b\w+\b',token,text,flags=re.S)
+
+# The data conversions just copy the fields, including every regularity proof.
+bridge = """
+namespace SpatialRDAttractor.Entry
+variable {n : ℕ} {U : Set (Fin n → ℝ)} {S E : Type*} [Fintype S] [Fintype E]
+    {N : Network S E} {q d : S → ℝ} {lo hi B : ℝ}
+    {A : ℝ → (Fin n → ℝ) → S → Fin n → Fin n → ℝ}
+    {b : ℝ → (Fin n → ℝ) → Fin n → ℝ}
+    {u₀ : (Fin n → ℝ) → S → ℝ} {u V : ℝ → (Fin n → ℝ) → S → ℝ}
+    {p : ℝ → (Fin n → ℝ) → Fin n → S → ℝ} {μ : Measure (Fin n → ℝ)}
+
+theorem trajectoryData_iff :
+    TrajectoryData μ N A b u₀ u p lo hi ↔ AverageData μ N A b u₀ u p lo hi :=
+  ⟨fun x => ⟨x.weak, x.bounded, x.mu, x.mp, x.ma, x.ell, x.energy⟩,
+   fun x => ⟨x.weak, x.bounded, x.mu, x.mp, x.ma, x.ell, x.energy⟩⟩
+
+theorem admissible_iff {f : SpatialFlow S n} :
+    f.Admissible U N q lo hi B ↔ f.Admitted U N q lo hi B :=
+  ⟨fun x => ⟨trajectoryData_iff.mp x.data, x.mi, x.ini, x.fin, x.nn, x.grad, x.initial_bound, x.cls⟩,
+   fun x => ⟨trajectoryData_iff.mpr x.data, x.mi, x.ini, x.fin, x.nn, x.grad, x.initial_bound, x.cls⟩⟩
+
+theorem GreenSolution.toClassical (x : GreenSolution U N d u V) : ClassicalGreen U N d u V :=
+  ⟨x.cu, x.cv, x.cx, x.cg, x.dt, x.nn, x.green⟩
+
+noncomputable def NeumannBasis.toSpectral (b : NeumannBasis U) : SpectralBasis U :=
+  ⟨b.ι, b.e, b.μ, b.w, b.nonneg, b.value, b.weak, b.finite, b.zero, b.freq_zero, b.constant, b.others⟩
+
+end SpatialRDAttractor.Entry
+""".strip()
+
+def discharge(name, pr):
+    if name=='prescribed_existence':
+        return 'simp only [trajectoryData_iff]\n  exact '+pr
+    if name in ('seeded_attraction','active_attraction'):
+        return 'exact '+pr.replace(' data ', ' (trajectoryData_iff.mp data) ')
+    if name=='prescribed_criterion':
+        return 'simp only [UniformFamilySpec, admissible_iff]\n  exact '+pr
+    if name in ('uniform_attraction','tensor_exponential'):
+        return 'simp only [admissible_iff]\n  exact '+pr
+    if name in ('sharp_envelope','sharp_attainment'):
+        return ('simp only [admissible_iff]\n  obtain ⟨basis, band, h⟩ := '+pr+
+                '\n  exact ⟨basis.toSpectral, band, h⟩')
+    assert name=='classical_green_sup'
+    return ('obtain ⟨q₀, hq, hc, hz, hu, he, hd₁, basis, band, hrest⟩ := '+
+            pr.replace(' hn h ', ' hn h.toClassical ')+
+            '\n  exact ⟨q₀, hq, hc, hz, hu, he, hd₁, basis.toSpectral, band, hrest⟩')
+
 def generate(solution=False):
     head='module\n\npublic import Mathlib\n'
     if solution:head+=''.join('public import SpatialRelaxation.'+m+'\n' for m in dict.fromkeys(i[0] for i in items))
     head+='\n@[expose] public section\n'
     parts=[head+('\nopen MeasureTheory Real Set Filter Topology Metric\nopen scoped ContDiff NNReal ENNReal' if solution else '\n'+header.rstrip())]
-    if not solution:parts.extend(defs)
+    for part in defs:
+        match = pattern.search(part)
+        if solution and match and match[1].split('.')[-1] in shared:
+            continue
+        parts.append(spec(part))
+    if solution:parts.append(bridge)
     parts.append(common)
     for mod,name,stmt,pr in items:
-        parts.append(stmt+' := by\n  '+('exact '+pr if solution else 'sorry'))
+        parts.append(spec(stmt)+' := by\n  '+(discharge(name,pr) if solution else 'sorry'))
     parts.append('end SpatialRelaxation')
     save('Solution.lean' if solution else 'Challenge.lean','\n\n'.join(parts))
     if not solution:
